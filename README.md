@@ -32,86 +32,10 @@ Available priors on $\Theta$:
 
 ## Installation
 
-The package contains C++ code, so a compiler toolchain is needed: [Rtools](https://cran.r-project.org/bin/windows/Rtools/)
-on Windows, the Xcode command line tools on macOS (`xcode-select --install`).
-
 ```r
 install.packages("remotes")
 remotes::install_github("whitenoise8/vbmlr")
 ```
-
-## Quick start
-
-```r
-library(vbmlr)
-
-# Simulate a sparse VAR(1) with d = 10 variables and one exogenous predictor
-set.seed(1)
-d <- 10
-Phi <- diag(0.4, d); Phi[cbind(2:d, 1:(d - 1))] <- 0.2
-Gamma <- matrix(0, d, 1); Gamma[1, 1] <- 0.5
-sim <- ran_mlr(361, list(Omega = diag(d), mu = rep(0, d), Phi = Phi, Gamma = Gamma))
-
-# Fit: data are d x (T+1), variables in rows, time in columns
-fit <- VBmlr(sim$Y, X = sim$X, prior = "hs", SV = TRUE)
-fit                         # summary of the fit
-coef(fit)                   # posterior means of Theta (lags, intercept, X)
-coef(fit, sparse = TRUE)    # sparsified with SAVS (Ray and Bhattacharya, 2018)
-
-# One-step-ahead variational predictive density
-predict(fit)                          # Gaussian approximation: mean and covariance
-predict(fit, type = "exact", R = 5000)$draws   # draws from the predictive
-
-# Plots (need ggplot2)
-matrixplot(Phi, coef(fit, sparse = TRUE)[, 1:d])   # true vs estimated
-qDensity(fit, "theta", c(2, 1))                     # q(theta_21) with 95% HPD
-```
-
-A longer, self-checking example that installs the package from GitHub is in
-[`examples/test_from_github.R`](examples/test_from_github.R).
-
-## Data layout
-
-* `Y` is a `d x (T+1)` matrix (one row per variable, time in columns, oldest
-  first). The first `lags` columns are used only as regressors.
-* `X` (optional) is a `p x (T+1)` matrix aligned in time with `Y`. Predictors
-  enter with one lag: $x_{t-1}$ is used to predict $y_t$.
-* `lags` sets the VAR order (default 1). `AR = FALSE` drops the lags of `Y`
-  (multivariate predictive regression on `X` only).
-* The shrinkage priors treat all coefficients on the same scale, so it is
-  advisable to standardise the predictors (and `Y`) before fitting.
-
-## Hyperparameters
-
-Defaults are returned by `vbmlr_hyper()`. Pass any subset through `hyper`:
-
-| Name           | Role                                                                 | Default |
-|----------------|----------------------------------------------------------------------|---------|
-| `a_nu`, `b_nu` | gamma prior on the precisions $\nu_j$ (constant volatility)          | 0.1, 0.1 |
-| `a_om`, `b_om` | inverse-gamma prior on the log-volatility innovation variance $\psi_j$ | 1, 0.1 |
-| `k0`           | $h_{j,0} \sim N(0, k_0 \psi_j)$                                       | 100 |
-| `tau`          | prior variance of the Cholesky coefficients $\beta$                  | 1 |
-| `ups`          | prior variance of $\theta_{jk}$ under the normal prior                | 1 |
-| `h1`, `h2`     | gamma hyperprior of the lasso / Normal-Gamma scales $\lambda$        | 0.01, 0.01 |
-| `h3`           | exponential hyperprior of the Normal-Gamma shape $\eta_j$            | 1 |
-
-```r
-fit <- VBmlr(sim$Y, prior = "ng", hyper = list(h1 = 0.1, h2 = 0.1))
-```
-
-## Output
-
-`VBmlr()` returns an object of class `"vbmlr"` (a list). The main elements are:
-
-* `Mu_q_theta`, `Sigma_q_theta`: variational means and covariances of the rows of $\Theta$;
-* `Mu_q_beta`, `Sigma_q_beta`: the same for the Cholesky coefficients;
-* `Omega_hat`: posterior mean of the precision matrix ($d \times d$, or $d \times d \times T$ with SV);
-* `mu_q_h`, `sigma2_q_h`, `a_q_psi`, `b_q_psi`: stochastic-volatility quantities;
-* `lowerBound`, `lowerBoundIter`: the evidence lower bound (ELBO);
-* `convergence` (1 if the tolerances were met, 0 if `maxIter` was reached) and `iterations`.
-
-The algorithm stops when the relative change of the ELBO is below `Tol_ELBO`
-**and** the relative change of the variational means is below `Tol_Par`.
 
 ## Citation
 
