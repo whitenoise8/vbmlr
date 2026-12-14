@@ -1,12 +1,34 @@
 Package: vbmlr
 Type: Package
-Title: Mean-field variational Bayes for multivariate linear regressions
-Version: 1.0
-Date: 2024-08-05
-Author: Nicolas Bianco
-Maintainer: Nicolas Bianco <nicolas.bianco@upf.edu>
-Description: Approximate Bayesian inference, levearging mean-field variational Bayes (MFVB), for multivariate predictive regressions with continuous shrinkage priors. See Bernardi, Bianchi, and Bianco (2024): Variational Inference for Large Bayesian Vector Autoregressions.
+Title: Variational Inference for Large Bayesian Vector Autoregressions
+Version: 1.1.0
+Date: 2026-12-14
+Authors@R: 
+    person("Nicolas", "Bianco", email = "nicolas.bianco@kit.edu", role = c("aut", "cre"))
+Description: Mean-field variational Bayes for large vector autoregressions
+    with exogenous predictors and optional stochastic volatility, with
+    hierarchical shrinkage priors (normal, adaptive Bayesian lasso, adaptive
+    Normal-Gamma, horseshoe) placed directly on the reduced-form coefficient
+    matrix, so that estimates are much less sensitive to the ordering of the
+    variables.
+    Includes the variational predictive density and the signal adaptive
+    variable selector. Implements Bernardi, Bianchi and Bianco (2024)
+    <doi:10.1080/07350015.2023.2290716>.
+License: GPL (>= 3)
+URL: https://github.com/whitenoise8/vbmlr
+BugReports: https://github.com/whitenoise8/vbmlr/issues
+Depends: R (>= 3.6.0)
 Imports: 
-    Rcpp
-LinkingTo: Rcpp, RcppArmadillo, RcppEigen, RcppNumerical, BH, numDeriv, GIGrvg
-RoxygenNote: 7.2.1
+    Rcpp (>= 1.0.0),
+    stats,
+    utils
+LinkingTo: 
+    Rcpp,
+    RcppArmadillo
+Suggests: 
+    ggplot2 (>= 3.4.0),
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = FALSE)
+RoxygenNote: 7.3.1
