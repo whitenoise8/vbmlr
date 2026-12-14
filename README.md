@@ -37,12 +37,6 @@ install.packages("remotes")
 remotes::install_github("whitenoise8/vbmlr")
 ```
 
-## Citation
-
-```r
-citation("vbmlr")
-```
-
 ## Issues and contact
 
 Please open an issue on GitHub, or write to *nicolas.bianco@kit.edu*.
