@@ -1,9 +1,5 @@
 # vbmlr
 
-<!-- badges: start -->
-[![R-CMD-check](https://github.com/whitenoise8/vbmlr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/whitenoise8/vbmlr/actions/workflows/R-CMD-check.yaml)
-<!-- badges: end -->
-
 Mean-field variational Bayes for large Bayesian vector autoregressions (VARs)
 with exogenous predictors, hierarchical shrinkage priors and optional
 stochastic volatility, as proposed in
